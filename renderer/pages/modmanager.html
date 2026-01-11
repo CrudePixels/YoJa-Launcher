@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mod Manager - YoJa Launcher</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/modmanager.css">
+    <link rel="stylesheet" href="../styles/toast.css">
+</head>
+<body>
+    <div class="mod-manager-container">
+        <!-- Header -->
+        <header class="mod-manager-header">
+            <h1 class="mod-manager-title">Mod Manager</h1>
+            <div class="header-right">
+                <button class="btn btn-outline" id="verify-mods-btn" title="Verify all mods">✓ Verify</button>
+                <button class="btn btn-outline" id="profiles-btn" title="Mod Profiles">📋 Profiles</button>
+                <button class="btn btn-outline" id="backup-btn" title="Backup/Restore">💾 Backup</button>
+                <button class="btn btn-primary" id="launch-game-btn">🚀 Launch Game</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="mod-manager-content">
+            <!-- Toolbar with Filtering and Sorting -->
+            <div class="mod-toolbar">
+                <div class="mod-search">
+                    <input type="text" id="mod-search-input" placeholder="Search mods..." class="search-input">
+                </div>
+                <div class="mod-filters">
+                    <select id="mod-filter-status" class="filter-select">
+                        <option value="all">All Mods</option>
+                        <option value="enabled">Enabled Only</option>
+                        <option value="disabled">Disabled Only</option>
+                        <option value="verified">Verified</option>
+                        <option value="unverified">Unverified</option>
+                    </select>
+                    <select id="mod-sort" class="filter-select">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="author-asc">Author (A-Z)</option>
+                        <option value="version-desc">Version (Newest)</option>
+                        <option value="version-asc">Version (Oldest)</option>
+                    </select>
+                </div>
+                <div class="mod-batch-actions">
+                    <button class="btn btn-sm btn-outline" id="select-all-btn">Select All</button>
+                    <button class="btn btn-sm btn-outline" id="enable-selected-btn">Enable Selected</button>
+                    <button class="btn btn-sm btn-outline" id="disable-selected-btn">Disable Selected</button>
+                    <button class="btn btn-sm btn-outline" id="verify-selected-btn">Verify Selected</button>
+                </div>
+            </div>
+
+            <!-- Two-column layout: Mod List and Details -->
+            <div class="mod-content-layout">
+                <!-- Mod List Panel -->
+                <div class="mod-list-container">
+                    <div class="mod-list-header">
+                        <h2>Mods (<span id="mod-count">0</span>)</h2>
+                        <div class="conflict-indicator" id="conflict-indicator" style="display: none;">
+                            <span class="conflict-icon">⚠️</span>
+                            <span id="conflict-count">0</span> conflicts detected
+                        </div>
+                    </div>
+                    <div class="mod-list" id="mod-list">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            Loading mods...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mod Details Panel -->
+                <div class="mod-details-container" id="mod-details-container">
+                    <div class="mod-details-placeholder">
+                        <p>Select a mod to view details</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mod Options -->
+            <div class="option-group">
+                <label class="option-label">Mod Options:</label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="verify-before-launch" checked>
+                    <span>Verify Mods Before Launch</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="auto-backup" checked>
+                    <span>Auto Backup Before Launch</span>
+                </label>
+            </div>
+        </main>
+    </div>
+
+    <!-- Profiles Modal -->
+    <div class="modal-overlay hidden" id="profiles-modal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>Mod Profiles</h3>
+                <button class="modal-close" id="close-profiles-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="profiles-toolbar">
+                    <button class="btn btn-primary" id="create-profile-btn">+ Create Profile</button>
+                    <button class="btn btn-outline" id="import-profile-btn">📥 Import</button>
+                    <button class="btn btn-outline" id="export-profile-btn">📤 Export</button>
+                </div>
+                <div class="profiles-list" id="profiles-list">
+                    <!-- Profiles will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup/Restore Modal -->
+    <div class="modal-overlay hidden" id="backup-modal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>Backup & Restore</h3>
+                <button class="modal-close" id="close-backup-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="backup-toolbar">
+                    <button class="btn btn-primary" id="create-backup-btn">💾 Create Backup</button>
+                    <button class="btn btn-outline" id="refresh-backups-btn">🔄 Refresh</button>
+                </div>
+                <div class="backups-list" id="backups-list">
+                    <!-- Backups will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conflict Detection Modal -->
+    <div class="modal-overlay hidden" id="conflict-modal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>Mod Conflicts</h3>
+                <button class="modal-close" id="close-conflict-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="conflicts-list" id="conflicts-list">
+                    <!-- Conflicts will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Overlay -->
+    <div class="progress-overlay" id="progress-overlay" style="display: none;">
+        <div class="progress-content">
+            <div class="progress-spinner"></div>
+            <h3 id="progress-title">Processing...</h3>
+            <p id="progress-message">Please wait...</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="progress-details" id="progress-details"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../scripts/toast.js"></script>
+    <script src="../scripts/keyboard-shortcuts.js"></script>
+    <script src="../scripts/mod-profiles.js"></script>
+    <script src="../scripts/mod-verification.js"></script>
+    <script src="../scripts/backup-manager.js"></script>
+    <script src="../scripts/modmanager.js"></script>
+</body>
+</html>

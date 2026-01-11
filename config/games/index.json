@@ -1,0 +1,11 @@
+{
+  "games": [
+    {
+      "id": "castle-story",
+      "profilePath": "config/games/castle-story.json",
+      "enabled": true,
+      "source": "builtin"
+    }
+  ],
+  "lastUpdated": "2024-01-01T00:00:00Z"
+}

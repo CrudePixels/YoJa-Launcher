@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Editor - YoJa Launcher</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/editor.css">
+    <link rel="stylesheet" href="../styles/toast.css">
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+</head>
+<body>
+    <div class="editor-container">
+        <!-- Header -->
+        <header class="editor-header">
+            <div class="editor-header-left">
+                <div class="file-info">
+                    <span class="file-name" id="file-name">Untitled</span>
+                    <span class="file-status" id="file-status">New File</span>
+                </div>
+            </div>
+            <div class="editor-header-right">
+                <button class="btn btn-sm btn-primary" id="save-btn">💾 Save</button>
+                <button class="btn btn-sm btn-outline" id="save-as-btn">Save As</button>
+            </div>
+        </header>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" id="new-file-btn" title="New File (Ctrl+N)">📄 New</button>
+                <button class="btn btn-sm btn-outline" id="open-file-btn" title="Open File (Ctrl+O)">📂 Open</button>
+                <button class="btn btn-sm btn-outline" id="quick-open-btn" title="Quick Open (Ctrl+P)">⚡ Quick Open</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" id="undo-btn" title="Undo (Ctrl+Z)">↶ Undo</button>
+                <button class="btn btn-sm btn-outline" id="redo-btn" title="Redo (Ctrl+Y)">↷ Redo</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" id="find-btn" title="Find (Ctrl+F)">🔍 Find</button>
+                <button class="btn btn-sm btn-outline" id="replace-btn" title="Replace (Ctrl+H)">🔁 Replace</button>
+                <button class="btn btn-sm btn-outline" id="goto-line-btn" title="Go to Line (Ctrl+G)">📍 Go to Line</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" id="format-btn" title="Format Document (Shift+Alt+F)">✨ Format</button>
+                <button class="btn btn-sm btn-outline" id="validate-btn" title="Validate">✓ Validate</button>
+                <button class="btn btn-sm btn-outline" id="code-stats-btn" title="Code Statistics">📊 Stats</button>
+            </div>
+            <div class="toolbar-group">
+                <div class="mode-switcher">
+                    <button class="mode-btn active" data-mode="code" title="Code Editor">Code</button>
+                    <button class="mode-btn" data-mode="memory" title="Memory Editor">Memory</button>
+                    <button class="mode-btn" data-mode="hex" title="Hex Editor">Hex</button>
+                    <button class="mode-btn" data-mode="plugins" title="Plugins Editor">Plugins</button>
+                </div>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" id="settings-btn" title="Settings">⚙️ Settings</button>
+                <button class="btn btn-sm btn-outline" id="shortcuts-btn" title="Keyboard Shortcuts">⌨️ Shortcuts</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="editor-main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-tabs">
+                    <button class="sidebar-tab active" data-tab="explorer">📁 Explorer</button>
+                    <button class="sidebar-tab" data-tab="outline">📋 Outline</button>
+                    <button class="sidebar-tab" data-tab="problems">⚠️ Problems</button>
+                    <button class="sidebar-tab" data-tab="search">🔍 Search</button>
+                </div>
+                <div class="sidebar-content">
+                    <!-- Explorer Tab -->
+                    <div class="sidebar-panel active" id="explorer-panel">
+                        <div style="margin-bottom: var(--spacing-sm);">
+                            <button class="btn btn-sm btn-outline" id="browse-dir-btn" style="width: 100%;">Browse Directory</button>
+                            <button class="btn btn-sm btn-outline" id="refresh-tree-btn" style="width: 100%; margin-top: var(--spacing-xs);">🔄 Refresh</button>
+                        </div>
+                        <div class="breadcrumb-nav" id="breadcrumb-nav" style="display: none; margin-bottom: var(--spacing-xs); font-size: 0.85rem;">
+                            <button class="breadcrumb-btn" id="breadcrumb-root">📁 Root</button>
+                        </div>
+                        <div id="file-tree-container" style="overflow-y: auto; flex: 1;">
+                            <ul class="file-tree" id="file-tree">
+                                <li style="color: var(--text-secondary); padding: var(--spacing-sm);">No directory selected</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Outline Tab -->
+                    <div class="sidebar-panel" id="outline-panel" style="display: none;">
+                        <div id="outline-list">
+                            <div style="color: var(--text-secondary); padding: var(--spacing-sm);">No outline available</div>
+                        </div>
+                    </div>
+
+                    <!-- Problems Tab -->
+                    <div class="sidebar-panel" id="problems-panel" style="display: none;">
+                        <div style="margin-bottom: var(--spacing-sm); display: flex; gap: var(--spacing-xs);">
+                            <button class="btn btn-sm btn-outline" id="filter-all" data-filter="all" style="flex: 1;">All</button>
+                            <button class="btn btn-sm btn-outline" id="filter-errors" data-filter="error" style="flex: 1;">Errors</button>
+                            <button class="btn btn-sm btn-outline" id="filter-warnings" data-filter="warning" style="flex: 1;">Warnings</button>
+                        </div>
+                        <ul class="problems-list" id="problems-list">
+                            <li style="color: var(--text-secondary); padding: var(--spacing-sm);">No problems found</li>
+                        </ul>
+                    </div>
+
+                    <!-- Search Tab -->
+                    <div class="sidebar-panel" id="search-panel" style="display: none;">
+                        <div style="margin-bottom: var(--spacing-sm);">
+                            <input type="text" class="find-input" id="search-input" placeholder="Search in files...">
+                            <div style="margin-top: var(--spacing-xs); display: flex; gap: var(--spacing-xs);">
+                                <label style="font-size: 0.85rem; display: flex; align-items: center; gap: var(--spacing-xs);">
+                                    <input type="checkbox" id="search-case-sensitive"> Case
+                                </label>
+                                <label style="font-size: 0.85rem; display: flex; align-items: center; gap: var(--spacing-xs);">
+                                    <input type="checkbox" id="search-regex"> Regex
+                                </label>
+                            </div>
+                            <button class="btn btn-sm btn-primary" id="search-execute-btn" style="margin-top: var(--spacing-xs); width: 100%;">Search</button>
+                        </div>
+                        <div id="search-results" style="overflow-y: auto; max-height: 400px;"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Editor Content -->
+            <div class="editor-content">
+                <!-- File Tabs -->
+                <div class="file-tabs" id="file-tabs" style="display: none;">
+                    <!-- Tabs will be dynamically added here -->
+                </div>
+
+                <!-- Code Editor Panel -->
+                <div class="editor-panel active" id="code-panel">
+                    <div class="monaco-container" id="monaco-container"></div>
+                </div>
+
+                <!-- Memory Editor Panel -->
+                <div class="editor-panel" id="memory-panel">
+                    <div style="padding: var(--spacing-lg); text-align: center; color: var(--text-secondary);">
+                        <h3>Memory Editor</h3>
+                        <p style="margin-top: var(--spacing-md);">Memory editing functionality will be available here</p>
+                        <p style="font-size: 0.9rem; margin-top: var(--spacing-sm);">Process attachment and memory manipulation features</p>
+                    </div>
+                </div>
+
+                <!-- Hex Editor Panel -->
+                <div class="editor-panel" id="hex-panel">
+                    <div style="padding: var(--spacing-lg);">
+                        <div style="margin-bottom: var(--spacing-md); display: flex; justify-content: space-between; align-items: center;">
+                            <h3>Hex Editor</h3>
+                            <button class="btn btn-sm btn-primary" id="open-binary-btn">Open Binary File</button>
+                        </div>
+                        <div id="hex-editor-content" style="font-family: monospace; overflow: auto; background: var(--bg-primary); padding: var(--spacing-md); border-radius: var(--radius-md);">
+                            <div style="color: var(--text-secondary); text-align: center;">No binary file open</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plugins Editor Panel -->
+                <div class="editor-panel" id="plugins-panel">
+                    <div style="padding: var(--spacing-lg); text-align: center; color: var(--text-secondary);">
+                        <h3>Plugins Editor</h3>
+                        <p style="margin-top: var(--spacing-md);">Game-specific editor plugins will be available here</p>
+                        <p style="font-size: 0.9rem; margin-top: var(--spacing-sm);">Plugins for Memory Patch, Team Manager, and other game-specific tools</p>
+                    </div>
+                </div>
+
+                <!-- Find Widget -->
+                <div class="find-widget hidden" id="find-widget">
+                    <div class="find-input-group">
+                        <input type="text" class="find-input" id="find-input" placeholder="Find...">
+                        <button class="btn btn-sm btn-outline" id="find-prev-btn" title="Previous">↑</button>
+                        <button class="btn btn-sm btn-outline" id="find-next-btn" title="Next">↓</button>
+                        <button class="btn btn-sm btn-outline" id="find-close-btn" title="Close">×</button>
+                    </div>
+                    <div class="find-input-group" id="replace-group" style="display: none;">
+                        <input type="text" class="find-input" id="replace-input" placeholder="Replace with...">
+                    </div>
+                    <div class="find-actions">
+                        <label style="font-size: 0.85rem;">
+                            <input type="checkbox" id="find-case-sensitive"> Case sensitive
+                        </label>
+                        <label style="font-size: 0.85rem;">
+                            <input type="checkbox" id="find-regex"> Regex
+                        </label>
+                        <label style="font-size: 0.85rem;">
+                            <input type="checkbox" id="find-whole-word"> Whole word
+                        </label>
+                        <button class="btn btn-sm btn-primary" id="replace-btn-widget" style="display: none;">Replace</button>
+                        <button class="btn btn-sm btn-primary" id="replace-all-btn" style="display: none;">Replace All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terminal Panel -->
+        <div class="terminal-panel" id="terminal-panel">
+            <div class="terminal-header">
+                <span>Terminal</span>
+                <div>
+                    <button class="btn btn-sm btn-outline" id="terminal-clear-btn">Clear</button>
+                    <button class="btn btn-sm btn-outline" id="terminal-close-btn">×</button>
+                </div>
+            </div>
+            <div class="terminal-content" id="terminal-content"></div>
+        </div>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <span id="cursor-position">Ln 1, Col 1</span>
+                <span id="file-language">Plain Text</span>
+                <span id="file-encoding">UTF-8</span>
+                <span id="line-ending">LF</span>
+            </div>
+            <div class="status-item">
+                <button class="btn btn-sm btn-outline" id="terminal-toggle-btn">Terminal</button>
+                <button class="btn btn-sm btn-outline" id="word-wrap-toggle" title="Toggle Word Wrap">Word Wrap</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Command Palette -->
+    <div class="command-palette" id="command-palette">
+        <input type="text" class="command-palette-input" id="command-palette-input" placeholder="Type a command...">
+        <ul class="command-list" id="command-list"></ul>
+    </div>
+
+    <!-- Modals -->
+    <!-- Quick Open Modal -->
+    <div class="modal-overlay hidden" id="quick-open-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Quick Open</h2>
+                <button class="modal-close" id="quick-open-close">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="form-input" id="quick-open-input" placeholder="Type to search files...">
+                <ul class="quick-open-list" id="quick-open-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Go to Line Modal -->
+    <div class="modal-overlay hidden" id="goto-line-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Go to Line</h2>
+                <button class="modal-close" id="goto-line-close">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="number" class="form-input" id="goto-line-input" placeholder="Line number" min="1">
+                <div style="margin-top: var(--spacing-md); display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                    <button class="btn btn-outline" id="goto-line-cancel">Cancel</button>
+                    <button class="btn btn-primary" id="goto-line-go">Go</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay hidden" id="settings-modal">
+        <div class="modal-content" style="max-width: 600px; max-height: 80vh;">
+            <div class="modal-header">
+                <h2>Editor Settings</h2>
+                <button class="modal-close" id="settings-close">×</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto;">
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">Font Size</label>
+                    <input type="number" class="form-input" id="settings-font-size" min="10" max="24" value="14">
+                </div>
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">
+                        <input type="checkbox" id="settings-word-wrap"> Word Wrap
+                    </label>
+                </div>
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">
+                        <input type="checkbox" id="settings-minimap"> Minimap
+                    </label>
+                </div>
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">
+                        <input type="checkbox" id="settings-line-numbers"> Line Numbers
+                    </label>
+                </div>
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">
+                        <input type="checkbox" id="settings-auto-save"> Auto Save
+                    </label>
+                </div>
+                <div style="margin-top: var(--spacing-xl); display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                    <button class="btn btn-outline" id="settings-reset">Reset to Defaults</button>
+                    <button class="btn btn-outline" id="settings-cancel">Cancel</button>
+                    <button class="btn btn-primary" id="settings-save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Statistics Modal -->
+    <div class="modal-overlay hidden" id="code-stats-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Code Statistics</h2>
+                <button class="modal-close" id="code-stats-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="code-stats-content">
+                    <!-- Statistics will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-overlay hidden" id="shortcuts-modal">
+        <div class="modal-content" style="max-width: 700px; max-height: 80vh;">
+            <div class="modal-header">
+                <h2>Keyboard Shortcuts</h2>
+                <button class="modal-close" id="shortcuts-close">×</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto;">
+                <div id="shortcuts-content">
+                    <!-- Shortcuts will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../scripts/toast.js"></script>
+    <script src="../scripts/keyboard-shortcuts.js"></script>
+    <script src="../scripts/editor.js"></script>
+</body>
+</html>

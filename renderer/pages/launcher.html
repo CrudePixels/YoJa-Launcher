@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YoJa Game Launcher</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/launcher.css">
+    <link rel="stylesheet" href="../styles/toast.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="yoja-logo" id="yoja-logo">YoJa</div>
+                    <h1 class="app-title">YoJa Game Launcher</h1>
+                </div>
+                <!-- Game Selector -->
+                <div class="game-selector-section">
+                    <label for="game-select" class="game-select-label">Game:</label>
+                    <select id="game-select" class="game-select" title="Select active game">
+                        <option value="">Loading games...</option>
+                    </select>
+                </div>
+                <button class="version-info version-btn" id="version-btn" title="Check for updates (click to check GitHub)">
+                    <span class="version-label">Version:</span>
+                    <span class="version-number" id="version">2.0.0</span>
+                    <span class="version-status" id="version-status" title="Update status"></span>
+                    <span class="version-check-icon" id="version-check-icon">↻</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Game Selection Section -->
+            <div class="game-selection-section">
+                <h2>Pick the current Game</h2>
+                <div class="game-selection-info">
+                    <p>The user will select the game from steam, epic, GOG, the users PC, or whereever, the app will grab a image of it and a description so its clear what is currently selected.</p>
+                </div>
+                <div class="game-selector-card" id="game-selector-card">
+                    <div class="game-selector-content">
+                        <div class="game-selector-image" id="game-image-container">
+                            <div class="game-image-placeholder" id="game-image-placeholder">🎮</div>
+                            <img id="game-image" style="display: none;" alt="Game image">
+                        </div>
+                        <div class="game-selector-details">
+                            <select id="game-select-large" class="game-select-large" title="Select active game">
+                                <option value="">Loading games...</option>
+                            </select>
+                            <p class="game-description" id="game-description">Select a game to view details</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-section">
+                <h2>Welcome to YoJa Game Launcher</h2>
+                <p>A comprehensive modding and multiplayer enhancement tool</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-grid">
+                    <button class="action-card primary" id="play-game-btn">
+                        <div class="action-icon" id="play-game-icon">🎮</div>
+                        <h3 id="play-game-title">Play Game</h3>
+                        <p id="play-game-description">Launch game with custom mods and settings</p>
+                    </button>
+
+                    <button class="action-card" id="mod-manager-btn">
+                        <div class="action-icon">⚙️</div>
+                        <h3>Mod Manager</h3>
+                        <p>Manage mods, profiles, backups, and game settings</p>
+                    </button>
+
+                    <button class="action-card" id="editor-btn">
+                        <div class="action-icon">📝</div>
+                        <h3>Editor</h3>
+                        <p>Lua Editor, Memory Patcher, and Team Manager - All in one</p>
+                    </button>
+
+                    <button class="action-card" id="lan-multiplayer-btn">
+                        <div class="action-icon">🌐</div>
+                        <h3>LAN Multiplayer</h3>
+                        <p>Host or join local multiplayer games</p>
+                        <span class="status-badge" id="lan-status">Ready</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <div class="status-card">
+                    <h3>System Status</h3>
+                    <div class="status-items">
+                        <div class="status-item">
+                            <span class="status-label" id="game-status-label">Game:</span>
+                            <span class="status-value" id="game-status">Not Detected</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Steam:</span>
+                            <span class="status-value" id="steam-status">Not Detected</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">LAN:</span>
+                            <span class="status-value" id="lan-status-display">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Directory Settings -->
+            <div class="directory-settings">
+                <div class="status-card">
+                    <div class="section-header-row">
+                        <h3>Directory Settings</h3>
+                        <button class="btn-icon" id="auto-detect-btn" title="Auto-detect directories">🔍</button>
+                    </div>
+                    <div class="directory-items">
+                        <div class="directory-item">
+                            <div class="directory-label-row">
+                                <label class="directory-label">Game Directory:</label>
+                                <button class="directory-select-btn" id="select-game-dir-btn">Browse</button>
+                            </div>
+                            <div class="directory-path" id="game-dir-path" title="Game installation directory">
+                                <span class="directory-path-text">Not set</span>
+                                <button class="directory-clear-btn" id="clear-game-dir-btn" title="Clear">×</button>
+                            </div>
+                        </div>
+                        <div class="directory-item">
+                            <div class="directory-label-row">
+                                <label class="directory-label">Steam Directory:</label>
+                                <button class="directory-select-btn" id="select-steam-dir-btn">Browse</button>
+                            </div>
+                            <div class="directory-path" id="steam-dir-path" title="Steam installation directory">
+                                <span class="directory-path-text">Not set</span>
+                                <button class="directory-clear-btn" id="clear-steam-dir-btn" title="Clear">×</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>This launcher will automatically check for updates and keep your modding tool up-to-date.</p>
+                <div class="footer-links">
+                    <a href="https://yoja.info" id="yoja-link" target="_blank">Yoja.info</a>
+                    <a href="#" id="github-link">GitHub</a>
+                    <a href="#" id="help-link">Help</a>
+                    <a href="#" id="about-link">About</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- LAN Multiplayer Modal -->
+    <div class="modal-overlay hidden" id="lan-modal">
+        <div class="modal-box lan-choice-modal">
+            <div class="modal-header">
+                <h2>🌐 LAN Multiplayer</h2>
+                <button class="modal-close" id="lan-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Choose how you want to play:</p>
+                <div class="lan-choice-grid">
+                    <button class="lan-choice-card" id="lan-host-btn">
+                        <div class="choice-icon">🖥️</div>
+                        <h3>Host Server</h3>
+                        <p>Start a LAN server for others to join</p>
+                    </button>
+                    <button class="lan-choice-card" id="lan-join-btn">
+                        <div class="choice-icon">🔗</div>
+                        <h3>Join Server</h3>
+                        <p>Connect to an existing LAN server</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        console.log('Launcher HTML loaded');
+        console.log('Scripts directory check:', typeof require !== 'undefined' ? 'require available' : 'require NOT available');
+    </script>
+    <script src="../scripts/toast.js"></script>
+    <script src="../scripts/keyboard-shortcuts.js"></script>
+    <script src="../scripts/game-manager.js"></script>
+    <script src="../scripts/launcher.js"></script>
+    <script>
+        console.log('All Launcher scripts loaded');
+        setTimeout(() => {
+            if (typeof window.launcherApp === 'undefined') {
+                console.error('LauncherApp class not initialized!');
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; background: red; color: white; padding: 20px; z-index: 10000; text-align: center;';
+                errorDiv.innerHTML = '<h2>⚠️ Launcher Failed to Initialize</h2><p>Check the console (F12) for error details.</p>';
+                document.body.appendChild(errorDiv);
+            } else {
+                console.log('LauncherApp initialized successfully');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

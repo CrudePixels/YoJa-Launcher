@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAN Server - YoJa Launcher</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/lan.css">
+    <link rel="stylesheet" href="../styles/toast.css">
+</head>
+<body>
+    <div class="server-container">
+        <!-- Header -->
+        <header class="server-header">
+            <h1 class="server-title">LAN Server</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="start-server-btn">Start Server</button>
+                <button class="btn btn-outline" id="stop-server-btn" style="display: none;">Stop Server</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="server-content">
+            <!-- Configuration Panel (shown when server is stopped) -->
+            <div class="config-panel card" id="config-panel">
+                <h2>Server Configuration</h2>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <label for="server-name">Server Name</label>
+                        <input type="text" id="server-name" value="LAN Server" placeholder="Server Name">
+                    </div>
+                    <div class="config-item">
+                        <label for="server-port">Port</label>
+                        <input type="number" id="server-port" value="47778" min="1024" max="65535">
+                    </div>
+                    <div class="config-item">
+                        <label for="max-players">Max Players</label>
+                        <input type="number" id="max-players" value="8" min="2" max="32">
+                    </div>
+                    <div class="config-item">
+                        <label for="server-password">Password (Optional)</label>
+                        <input type="password" id="server-password" placeholder="Leave empty for no password">
+                    </div>
+                </div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" id="apply-preset-btn">Apply Preset</button>
+                </div>
+            </div>
+
+            <!-- Server Status Panel (shown when server is running) -->
+            <div class="status-panel card" id="status-panel" style="display: none;">
+                <div class="status-header">
+                    <h2>Server Status</h2>
+                    <span class="status-badge badge badge-success" id="status-badge">Running</span>
+                </div>
+                <div class="status-info">
+                    <div class="status-item">
+                        <span class="status-label">Port:</span>
+                        <span class="status-value" id="server-port-display">47778</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Players:</span>
+                        <span class="status-value" id="player-count-display">0</span> / <span id="max-players-display">8</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Uptime:</span>
+                        <span class="status-value" id="uptime-display">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Internet Sharing Section -->
+            <div class="sharing-panel card" id="sharing-panel" style="display: none;">
+                <h2>Internet Sharing</h2>
+                <div class="sharing-content">
+                    <div class="sharing-item">
+                        <label>Public IP Address:</label>
+                        <div class="ip-display">
+                            <input type="text" id="public-ip-display" readonly value="Loading...">
+                            <button class="btn btn-sm btn-outline" id="refresh-ip-btn">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="sharing-item">
+                        <label>Direct IP Connection:</label>
+                        <div class="connection-info">
+                            <code id="direct-ip-info">-</code>
+                            <button class="btn btn-sm btn-outline" id="copy-direct-ip-btn">Copy</button>
+                        </div>
+                        <p class="help-text">Share this IP and port with players. Requires port forwarding.</p>
+                    </div>
+                    <div class="sharing-item">
+                        <label>Room Code (Relay):</label>
+                        <div class="relay-section">
+                            <div class="room-code-display">
+                                <code id="room-code-display">-</code>
+                                <button class="btn btn-sm btn-outline" id="copy-room-code-btn">Copy</button>
+                            </div>
+                            <div class="relay-controls">
+                                <button class="btn btn-sm btn-primary" id="start-relay-btn">Start Relay</button>
+                                <button class="btn btn-sm btn-outline" id="stop-relay-btn" style="display: none;">Stop Relay</button>
+                            </div>
+                            <p class="help-text">Share room code for relay connection (no port forwarding needed).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Players List -->
+            <div class="players-panel card">
+                <div class="panel-header">
+                    <h2>Players</h2>
+                    <span class="player-count-badge badge badge-info" id="players-count-badge">0</span>
+                </div>
+                <div class="players-list" id="players-list">
+                    <div class="empty-state">No players connected</div>
+                </div>
+            </div>
+
+            <!-- Admin Controls -->
+            <div class="admin-panel card" id="admin-panel" style="display: none;">
+                <h2>Admin Controls</h2>
+                <div class="admin-section">
+                    <h3>Player Management</h3>
+                    <div class="admin-actions">
+                        <button class="btn btn-sm btn-outline" id="kick-player-btn" disabled>Kick Player</button>
+                        <button class="btn btn-sm btn-outline" id="ban-player-btn" disabled>Ban IP</button>
+                    </div>
+                </div>
+                <div class="admin-section">
+                    <h3>Whitelist</h3>
+                    <div class="whitelist-controls">
+                        <input type="text" id="whitelist-ip-input" placeholder="IP Address">
+                        <button class="btn btn-sm btn-primary" id="add-whitelist-btn">Add to Whitelist</button>
+                    </div>
+                    <div class="whitelist-list" id="whitelist-list">
+                        <div class="empty-state">No whitelisted IPs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Server Logs -->
+            <div class="logs-panel card">
+                <div class="panel-header">
+                    <h2>Server Logs</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" id="export-logs-btn">Export</button>
+                        <button class="btn btn-sm btn-outline" id="clear-logs-btn">Clear</button>
+                    </div>
+                </div>
+                <div class="logs-content" id="logs-content">
+                    <div class="log-entry log-info">Server ready. Click "Start Server" to begin.</div>
+                </div>
+            </div>
+
+            <!-- Broadcast Message -->
+            <div class="broadcast-panel card" id="broadcast-panel" style="display: none;">
+                <h2>Broadcast Message</h2>
+                <div class="broadcast-controls">
+                    <input type="text" id="broadcast-input" placeholder="Type message to broadcast to all players...">
+                    <button class="btn btn-primary" id="send-broadcast-btn">Send</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../scripts/toast.js"></script>
+    <script src="../scripts/lanserver.js"></script>
+    <script>
+        // Initialize toast manager
+        if (typeof ToastManager !== 'undefined') {
+            window.toastManager = new ToastManager();
+        }
+
+        // Initialize server UI when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof LANServerUI !== 'undefined') {
+                window.serverUI = new LANServerUI();
+            }
+        });
+    </script>
+</body>
+</html>

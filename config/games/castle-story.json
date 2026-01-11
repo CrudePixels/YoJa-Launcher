@@ -1,0 +1,51 @@
+{
+  "id": "castle-story",
+  "displayName": "Castle Story",
+  "description": "A comprehensive modding and multiplayer enhancement tool for Castle Story",
+  "version": "1.0.0",
+  "executable": {
+    "name": "CastleStory.exe",
+    "path": "",
+    "autoDetect": true,
+    "commonPaths": [
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Castle Story",
+      "C:\\Program Files\\Castle Story"
+    ]
+  },
+  "metadata": {
+    "imageUrl": null,
+    "icon": "🏰",
+    "website": "https://castlestory.net",
+    "developer": "Sauropod Studio",
+    "publisher": "Sauropod Studio"
+  },
+  "mods": {
+    "directory": "data/games/castle-story/mods",
+    "modTypes": ["DLLInjection", "FileCopy", "LuaScript"],
+    "installPath": "game_directory"
+  },
+  "integrations": {
+    "steam": {
+      "appId": "227760",
+      "enabled": true
+    },
+    "epic": {
+      "enabled": false
+    },
+    "gog": {
+      "enabled": false
+    }
+  },
+  "features": {
+    "multiplayer": true,
+    "modManager": true,
+    "editor": true,
+    "memoryPatch": true,
+    "teamManager": true
+  },
+  "settings": {
+    "backupBeforeMod": true,
+    "autoBackup": true,
+    "backupLocation": "data/games/castle-story/backups"
+  }
+}

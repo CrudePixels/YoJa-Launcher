@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "settings": {
+    "theme": "yoja-dark",
+    "branding": {
+      "name": "Yoja Game Launcher",
+      "icon": "tv-icon",
+      "website": "https://yoja.info"
+    },
+    "autoCheckUpdates": true,
+    "autoDetectGames": true,
+    "startMinimized": false,
+    "closeToTray": true
+  },
+  "paths": {
+    "modLibrary": "data/mods",
+    "gameData": "data/games",
+    "backups": "data/backups"
+  },
+  "integrations": {
+    "steam": {
+      "enabled": true,
+      "path": "C:\\Program Files (x86)\\Steam"
+    }
+  }
+}

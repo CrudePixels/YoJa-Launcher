@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Viewer - YoJa Launcher</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/toast.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+        }
+        .log-viewer-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .log-viewer-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .log-viewer-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+        .log-file-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        .log-file-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .log-file-item:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(100, 150, 255, 0.3);
+        }
+        .log-content {
+            background: #1e1e1e;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .log-file-name {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+        .log-file-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="log-viewer-container">
+        <header class="log-viewer-header">
+            <h1>Log Viewer</h1>
+            <div>
+                <button class="btn btn-outline" id="refresh-btn">🔄 Refresh</button>
+                <button class="btn btn-outline" id="clear-btn">🗑️ Clear</button>
+            </div>
+        </header>
+        <main class="log-viewer-content">
+            <div id="log-files-container">
+                <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                    Loading log files...
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../scripts/toast.js"></script>
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        async function loadLogFiles() {
+            try {
+                const result = await ipcRenderer.invoke('read-log-files');
+                const container = document.getElementById('log-files-container');
+                
+                if (!result.success) {
+                    container.innerHTML = `<div style="color: var(--error-color); padding: 1rem;">Error loading log files: ${result.error}</div>`;
+                    return;
+                }
+
+                if (result.files.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No log files found</div>';
+                    return;
+                }
+
+                container.innerHTML = result.files.map(file => `
+                    <div class="log-file-item" onclick="showLogContent('${file.name}', ${JSON.stringify(file.content).replace(/"/g, '&quot;')})">
+                        <div class="log-file-name">${file.name}</div>
+                        <div class="log-file-info">${file.path}</div>
+                    </div>
+                `).join('');
+
+                // Show first log file by default
+                if (result.files.length > 0) {
+                    showLogContent(result.files[0].name, result.files[0].content);
+                }
+            } catch (error) {
+                console.error('Error loading log files:', error);
+                if (window.toastManager) {
+                    window.toastManager.error(`Error loading log files: ${error.message}`);
+                }
+            }
+        }
+
+        function showLogContent(fileName, content) {
+            const container = document.getElementById('log-files-container');
+            container.innerHTML = `
+                <div style="margin-bottom: var(--spacing-md);">
+                    <button class="btn btn-outline" onclick="loadLogFiles()">← Back to Files</button>
+                </div>
+                <div>
+                    <h2 style="margin-bottom: var(--spacing-sm);">${fileName}</h2>
+                    <div class="log-content">${escapeHtml(content)}</div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('refresh-btn')?.addEventListener('click', loadLogFiles);
+        document.getElementById('clear-btn')?.addEventListener('click', () => {
+            const container = document.getElementById('log-files-container');
+            container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">Log viewer cleared</div>';
+        });
+
+        window.showLogContent = showLogContent;
+        loadLogFiles();
+    </script>
+</body>
+</html>

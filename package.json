@@ -1,0 +1,82 @@
+{
+  "name": "yoja-game-launcher",
+  "version": "2.0.0",
+  "description": "YoJa Game Launcher - A universal modding and multiplayer enhancement tool with support for multiple games",
+  "main": "main/main.js",
+  "homepage": "https://github.com/CrudePixels/YoJa-Launcher",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win --config.win.sign=null",
+    "build-portable": "electron-builder --win portable --config.win.sign=null",
+    "dist": "npm run build",
+    "pack": "electron-builder --dir --config.win.sign=null",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "keywords": [
+    "castle-story",
+    "modding",
+    "lua",
+    "multiplayer",
+    "lan",
+    "game-tools"
+  ],
+  "author": "CrudePixels",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.6.4",
+    "electron-packager": "^17.1.2"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.45.0",
+    "ws": "^8.14.2"
+  },
+  "build": {
+    "appId": "com.yoja.gamelauncher",
+    "productName": "YoJa Game Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "forceCodeSigning": false,
+    "files": [
+      "main/**/*",
+      "renderer/**/*",
+      "utils/**/*",
+      "config/**/*",
+      "assets/**/*",
+      "Components/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "sign": null,
+      "signingHashAlgorithms": []
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "CastleStoryModdingTool_v${version}_Portable.exe"
+    }
+  }
+}
